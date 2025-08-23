@@ -10,6 +10,7 @@ form.addEventListener('submit', async e=>{
     try{
         let weatherData=await getLoc(loc);
         getCurrentTemp(weatherData);
+        getWind(weatherData);
     } catch(error){
         console.log("Error:", error);
     }
@@ -48,12 +49,35 @@ function getCurrentTemp(data){
     currentTemp.textContent=`Current Temperature: ${roundedTemp}`;
     feelTemp.textContent=`Feels like: ${roundedFeels}`;
     if(roundedTemp>roundedFeels){
-        condition.textContent=`Feels cooler(${tempDiff})`;
+        condition.textContent=`Feels cooler(-${tempDiff})`;
     }else if(roundedFeels>roundedTemp){
-        condition.textContent=`Feels warmer(${tempDiff})`;
+        condition.textContent=`Feels warmer(+${tempDiff})`;
     }else{
         condition.textContent="Feels exactly right";
     }
+}
+
+function getWind(data){
+    const tright=document.getElementById('conditions-card');
+    const winds=document.createElement('div');
+    winds.classList.add('winds');
+    tright.appendChild(winds);
+    const gust=document.createElement('div');
+    gust.classList.add('gust');
+    tright.appendChild(gust);
+    const pressures=document.createElement('div');
+    pressures.classList.add('pressures');
+    tright.appendChild(pressures);
+    const wind=data.windspeed;
+    const gustspeed=data.windgust;
+    const press=data.pressure;
+    winds.textContent=`Wind Speed: ${wind}`;
+    if(gustspeed===null){
+        gust.textContent="No gusts";
+    } else{
+        gust.textContent=`Gusts: ${gustspeed}`;
+    }
+    pressures.textContent=`Pressure: ${press}mb`;
 }
 
 // {
