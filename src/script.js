@@ -1,3 +1,5 @@
+import './styles.css';
+
 const api_key=process.env.WEATHER_API_KEY;
 
 const form=document.getElementById('search-form');
