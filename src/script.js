@@ -32,8 +32,28 @@ async function getLoc(loc) {
 }
 
 function getCurrentTemp(data){
-    console.log(data.temp);
-    // return data.temp;
+    const tleft=document.getElementById('temp-card');
+    const currentTemp=document.createElement('div');
+    currentTemp.classList.add('currentTemp');
+    tleft.appendChild(currentTemp);
+    const feelTemp=document.createElement('div');
+    feelTemp.classList.add('feelTemp');
+    tleft.appendChild(feelTemp);
+    const condition=document.createElement('div');
+    condition.classList.add('condition');
+    tleft.appendChild(condition);
+    const roundedTemp = Math.round(data.temp);
+    const roundedFeels = Math.round(data.feelslike);
+    const tempDiff = Math.abs(roundedTemp - roundedFeels);
+    currentTemp.textContent=`Current Temperature: ${roundedTemp}`;
+    feelTemp.textContent=`Feels like: ${roundedFeels}`;
+    if(roundedTemp>roundedFeels){
+        condition.textContent=`Feels cooler(${tempDiff})`;
+    }else if(roundedFeels>roundedTemp){
+        condition.textContent=`Feels warmer(${tempDiff})`;
+    }else{
+        condition.textContent="Feels exactly right";
+    }
 }
 
 // {
@@ -70,3 +90,15 @@ function getCurrentTemp(data){
 //     "sunsetEpoch": 1755955353,
 //     "moonphase": 0
 // }
+
+// 💨 Wind: 9.2 mph (E)
+// 🎯 Gusts: 20.8 mph  
+// 📊 Pressure: 999mb
+
+// 💧 Humidity: 90.2%
+// 🌊 Dew Point: 83.1°F
+// ☁️ Cloud Cover: 100%
+
+// ☀️ UV Index: 4
+// 👁️ Visibility: 0.6 mi
+// 🌞 Solar: 392 W/m²

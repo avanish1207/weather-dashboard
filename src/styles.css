@@ -4,6 +4,7 @@ body{
 
 #container{
     display: flex;
+    flex-direction: column;
     flex: 1;
     height: 100vh;
 }
@@ -32,4 +33,13 @@ body{
     outline: none;
     font-size: larger;
     padding: 15px;
+}
+
+#content {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Two equal columns */
+    grid-template-rows: 1fr 1fr;    /* Two equal rows */
+    gap: 20px;                      /* Space between grid items */
+    padding: 20px;                  /* Inner spacing */
+    height: 100vh;    /* Full height minus header space */
 }
