@@ -82,7 +82,21 @@ function getWind(data){
 }
 
 function getMoisture(data){
-    const bleft=document.getElementById('')
+    const bleft=document.getElementById('conditions-card');
+    const humid=document.createElement('div');
+    humid.classList.add('humid');
+    bleft.appendChild(humid);
+    const dewpoint=document.createElement('div');
+    dewpoint.classList.add('dewpoint');
+    bleft.appendChild(dewpoint);
+    const cover=document.createElement('div');
+    cover.classList.add('cover');
+    bleft.appendChild(cover);
+    const hum=data.humidity;
+    const dew=Math.round(data.dew);
+    humid.textContent=`Humidity: ${hum}%`;
+    dewpoint.textContent=`Dew Point: ${dew}`;
+    cover.textContent=`Cloud Cover: ${data.cloudcover}%`;
 }
 
 // {
