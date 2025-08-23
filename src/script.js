@@ -2,6 +2,8 @@ import './styles.css';
 
 const api_key=process.env.WEATHER_API_KEY;
 
+const content=document.getElementById('content');
+
 const form=document.getElementById('search-form');
 form.addEventListener('submit', async e=>{
     e.preventDefault();
@@ -12,6 +14,7 @@ form.addEventListener('submit', async e=>{
         getCurrentTemp(weatherData);
         getWind(weatherData);
         getMoisture(weatherData);
+        getSun(weatherData);
     } catch(error){
         console.log("Error:", error);
     }
@@ -35,6 +38,7 @@ async function getLoc(loc) {
 
 function getCurrentTemp(data){
     const tleft=document.getElementById('temp-card');
+    tleft.innerHTML='';
     const currentTemp=document.createElement('div');
     currentTemp.classList.add('currentTemp');
     tleft.appendChild(currentTemp);
@@ -60,6 +64,7 @@ function getCurrentTemp(data){
 
 function getWind(data){
     const tright=document.getElementById('wind-card');
+    tright.innerHTML='';
     const winds=document.createElement('div');
     winds.classList.add('winds');
     tright.appendChild(winds);
@@ -83,6 +88,7 @@ function getWind(data){
 
 function getMoisture(data){
     const bleft=document.getElementById('conditions-card');
+    bleft.innerHTML='';
     const humid=document.createElement('div');
     humid.classList.add('humid');
     bleft.appendChild(humid);
@@ -97,6 +103,19 @@ function getMoisture(data){
     humid.textContent=`Humidity: ${hum}%`;
     dewpoint.textContent=`Dew Point: ${dew}`;
     cover.textContent=`Cloud Cover: ${data.cloudcover}%`;
+}
+
+function getSun(data){
+    const bright=document.getElementById('details-card');
+    bright.innerHTML='';
+    const uv=document.createElement('div');
+    uv.classList.add('uv');
+    bright.appendChild(uv);
+    const vis=document.createElement('div');
+    vis.classList.add('vis');
+    bright.appendChild(vis);
+    uv.textContent=`UV Index: ${data.uvindex}`;
+    vis.textContent=`Visibility: ${data.visibility}mi`;
 }
 
 // {
