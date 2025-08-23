@@ -2,7 +2,26 @@ import './styles.css';
 
 const api_key=process.env.WEATHER_API_KEY;
 
-const content=document.getElementById('content');
+let isMetric = false; // Default to US (Fahrenheit)
+let lastWeatherData = null; // Store the last fetched weather data
+
+const content = document.getElementById('content');
+const sform = document.getElementById('search-form');
+const toggleButton = document.getElementById('unit-toggle'); // Add this
+
+// Toggle button event listener
+toggleButton.addEventListener('click', () => {
+    isMetric = !isMetric;
+    toggleButton.textContent = isMetric ? '°C' : '°F';
+    
+    // Re-render weather data with new units if we have data
+    if (lastWeatherData) {
+        getCurrentTemp(lastWeatherData, isMetric);
+        getWind(lastWeatherData, isMetric);
+        getMoisture(lastWeatherData, isMetric);
+        getSun(lastWeatherData, isMetric);
+    }
+});
 
 const form=document.getElementById('search-form');
 form.addEventListener('submit', async e=>{
@@ -11,10 +30,11 @@ form.addEventListener('submit', async e=>{
     // getLoc(loc);
     try{
         let weatherData=await getLoc(loc);
-        getCurrentTemp(weatherData);
-        getWind(weatherData);
-        getMoisture(weatherData);
-        getSun(weatherData);
+        lastWeatherData=weatherData;
+        getCurrentTemp(weatherData, isMetric);
+        getWind(weatherData, isMetric);
+        getMoisture(weatherData, isMetric);
+        getSun(weatherData, isMetric);
     } catch(error){
         console.log("Error:", error);
     }
@@ -36,7 +56,7 @@ async function getLoc(loc) {
     }
 }
 
-function getCurrentTemp(data){
+function getCurrentTemp(data, isMetric=false){
     const tleft=document.getElementById('temp-card');
     tleft.innerHTML='';
     const currentTemp=document.createElement('div');
@@ -48,21 +68,29 @@ function getCurrentTemp(data){
     const condition=document.createElement('div');
     condition.classList.add('condition');
     tleft.appendChild(condition);
-    const roundedTemp = Math.round(data.temp);
-    const roundedFeels = Math.round(data.feelslike);
-    const tempDiff = Math.abs(roundedTemp - roundedFeels);
-    currentTemp.textContent=`Current Temperature: ${roundedTemp}`;
-    feelTemp.textContent=`Feels like: ${roundedFeels}`;
-    if(roundedTemp>roundedFeels){
-        condition.textContent=`Feels cooler(-${tempDiff})`;
-    }else if(roundedFeels>roundedTemp){
-        condition.textContent=`Feels warmer(+${tempDiff})`;
+    let temp, feelslike, unit;
+    if(isMetric){
+        temp=Math.round((data.temp-32)*5/9);
+        feelslike=Math.round((data.feelslike-32)*5/9);
+        unit='°C';
+    } else{
+        temp=Math.round(data.temp);
+        feelslike=Math.round(data.feelslike);
+        unit='°F';
+    }
+    const tempDiff = Math.abs(temp - feelslike);
+    currentTemp.textContent=`Current Temperature: ${temp}${unit}`;
+    feelTemp.textContent=`Feels like: ${feelslike}${unit}`;
+    if(temp>feelslike){
+        condition.textContent=`Feels cooler(-${tempDiff}${unit})`;
+    }else if(feelslike>temp){
+        condition.textContent=`Feels warmer(+${tempDiff}${unit})`;
     }else{
         condition.textContent="Feels exactly right";
     }
 }
 
-function getWind(data){
+function getWind(data, isMetric=false){
     const tright=document.getElementById('wind-card');
     tright.innerHTML='';
     const winds=document.createElement('div');
@@ -74,19 +102,26 @@ function getWind(data){
     const pressures=document.createElement('div');
     pressures.classList.add('pressures');
     tright.appendChild(pressures);
-    const wind=data.windspeed;
-    const gustspeed=data.windgust;
-    const press=data.pressure;
-    winds.textContent=`Wind Speed: ${wind}`;
-    if(gustspeed===null){
-        gust.textContent="No gusts";
-    } else{
-        gust.textContent=`Gusts: ${gustspeed}`;
+    let windspeed, gustspeed, speedUnit;
+    if (isMetric) {
+        windspeed = Math.round(data.windspeed * 1.609); // mph to km/h
+        gustspeed = data.windgust ? Math.round(data.windgust * 1.609) : null;
+        speedUnit = 'km/h';
+    } else {
+        windspeed = Math.round(data.windspeed);
+        gustspeed = data.windgust ? Math.round(data.windgust) : null;
+        speedUnit = 'mph';
     }
-    pressures.textContent=`Pressure: ${press}mb`;
+    
+    winds.textContent = `Wind Speed: ${windspeed} ${speedUnit}`;
+    if (gustspeed === null) {
+        gust.textContent = "No gusts";
+    } else {
+        gust.textContent = `Gusts: ${gustspeed} ${speedUnit}`;
+    }
 }
 
-function getMoisture(data){
+function getMoisture(data, isMetric=false){
     const bleft=document.getElementById('conditions-card');
     bleft.innerHTML='';
     const humid=document.createElement('div');
@@ -98,14 +133,20 @@ function getMoisture(data){
     const cover=document.createElement('div');
     cover.classList.add('cover');
     bleft.appendChild(cover);
-    const hum=data.humidity;
-    const dew=Math.round(data.dew);
-    humid.textContent=`Humidity: ${hum}%`;
-    dewpoint.textContent=`Dew Point: ${dew}`;
-    cover.textContent=`Cloud Cover: ${data.cloudcover}%`;
+    let dp, unit;
+    if (isMetric) {
+        dp = Math.round((data.dew - 32) * 5/9);
+        unit = '°C';
+    } else {
+        dp = Math.round(data.dew);
+        unit = '°F';
+    }
+    humid.textContent = `Humidity: ${Math.round(data.humidity)}%`;
+    dewpoint.textContent = `Dew Point: ${dp}${unit}`;
+    cover.textContent = `Cloud Cover: ${Math.round(data.cloudcover)}%`;
 }
 
-function getSun(data){
+function getSun(data, isMetric=false){
     const bright=document.getElementById('details-card');
     bright.innerHTML='';
     const uv=document.createElement('div');
