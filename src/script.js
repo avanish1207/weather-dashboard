@@ -11,6 +11,7 @@ form.addEventListener('submit', async e=>{
         let weatherData=await getLoc(loc);
         getCurrentTemp(weatherData);
         getWind(weatherData);
+        getMoisture(weatherData);
     } catch(error){
         console.log("Error:", error);
     }
@@ -58,7 +59,7 @@ function getCurrentTemp(data){
 }
 
 function getWind(data){
-    const tright=document.getElementById('conditions-card');
+    const tright=document.getElementById('wind-card');
     const winds=document.createElement('div');
     winds.classList.add('winds');
     tright.appendChild(winds);
@@ -78,6 +79,10 @@ function getWind(data){
         gust.textContent=`Gusts: ${gustspeed}`;
     }
     pressures.textContent=`Pressure: ${press}mb`;
+}
+
+function getMoisture(data){
+    const bleft=document.getElementById('')
 }
 
 // {
