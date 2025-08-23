@@ -5,8 +5,6 @@ const api_key=process.env.WEATHER_API_KEY;
 let isMetric = false; // Default to US (Fahrenheit)
 let lastWeatherData = null; // Store the last fetched weather data
 
-const content = document.getElementById('content');
-const sform = document.getElementById('search-form');
 const toggleButton = document.getElementById('unit-toggle'); // Add this
 
 // Toggle button event listener
@@ -31,6 +29,7 @@ form.addEventListener('submit', async e=>{
     try{
         let weatherData=await getLoc(loc);
         lastWeatherData=weatherData;
+        setTimeBasedBackground(weatherData.datetime);
         getCurrentTemp(weatherData, isMetric);
         getWind(weatherData, isMetric);
         getMoisture(weatherData, isMetric);
@@ -157,6 +156,38 @@ function getSun(data, isMetric=false){
     bright.appendChild(vis);
     uv.textContent=`UV Index: ${data.uvindex}`;
     vis.textContent=`Visibility: ${data.visibility}mi`;
+}
+
+function setTimeBasedBackground(timeString) {
+    // Extract hour from "15:49:12" format
+    const hour = parseInt(timeString.split(':')[0]);
+    const body = document.body;
+    
+    if (hour >= 5 && hour < 8) {
+        // Early Morning (5-8 AM) - Sunrise colors
+        body.style.background = 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%)';
+        console.log("Early Morning theme applied");
+    } else if (hour >= 8 && hour < 12) {
+        // Morning (8-12 PM) - Bright morning
+        body.style.background = 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)';
+        console.log("Morning theme applied");
+    } else if (hour >= 12 && hour < 17) {
+        // Afternoon (12-5 PM) - Clear day
+        body.style.background = 'linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)';
+        console.log("Afternoon theme applied");
+    } else if (hour >= 17 && hour < 19) {
+        // Evening (5-7 PM) - Sunset
+        body.style.background = 'linear-gradient(135deg, #fd79a8 0%, #fdcb6e 50%, #e17055 100%)';
+        console.log("Evening theme applied");
+    } else if (hour >= 19 && hour < 22) {
+        // Dusk (7-10 PM) - Twilight
+        body.style.background = 'linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%)';
+        console.log("Dusk theme applied");
+    } else {
+        // Night (10 PM - 5 AM) - Dark night
+        body.style.background = 'linear-gradient(135deg, #2d3436 0%, #636e72 100%)';
+        console.log("Night theme applied");
+    }
 }
 
 // {
